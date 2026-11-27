@@ -1,7 +1,6 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import plotly.express as px
 
 st.set_page_config(page_title="Sales Data Analyst Dashboard", layout="wide")
 st.title("📊 Sales Data Analyst Dashboard")
@@ -39,17 +38,15 @@ col1.metric("Total Sales", f"${filtered['Sales'].sum():,}")
 col2.metric("Total Profit", f"${filtered['Profit'].sum():,}")
 col3.metric("Total Orders", len(filtered))
 
-# Graphs
-col1, col2 = st.columns(2)
-with col1:
-    fig1 = px.bar(filtered.groupby("Category")["Sales"].sum().reset_index(), x="Category", y="Sales", title="Sales by Category", color="Category")
-    st.plotly_chart(fig1, use_container_width=True)
-with col2:
-    fig2 = px.pie(filtered, names="Region", values="Sales", title="Sales by Region")
-    st.plotly_chart(fig2, use_container_width=True)
+# Graphs - Using Built-in Charts (No Plotly)
+st.subheader("Sales by Category")
+st.bar_chart(filtered.groupby("Category")["Sales"].sum())
 
-fig3 = px.line(filtered.groupby("Month")["Sales"].sum().reset_index(), x="Month", y="Sales", title="Monthly Sales Trend", markers=True)
-st.plotly_chart(fig3, use_container_width=True)
+st.subheader("Sales by Region")
+st.bar_chart(filtered.groupby("Region")["Sales"].sum())
+
+st.subheader("Monthly Sales Trend")
+st.line_chart(filtered.groupby("Month")["Sales"].sum())
 
 st.subheader("Top 10 Products by Sales")
 st.dataframe(filtered.groupby("Product")["Sales"].sum().sort_values(ascending=False).head(10))
