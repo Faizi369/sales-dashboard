@@ -6,7 +6,7 @@ st.set_page_config(page_title="Sales Data Analyst Dashboard", layout="wide")
 st.title("📊 Sales Data Analyst Dashboard")
 st.write("Live Interactive Model - Built for Fiverr Portfolio")
 
-# Create Fake Sales Data
+# Create Data
 np.random.seed(42)
 dates = pd.date_range("2023-01-01", "2025-12-31", freq="D")
 categories = ["Electronics", "Clothing", "Furniture", "Groceries"]
@@ -32,13 +32,13 @@ category = st.sidebar.multiselect("Select Category", categories, default=categor
 
 filtered = df[(df["Year"].isin(year)) & (df["Region"].isin(region)) & (df["Category"].isin(category))]
 
-# Top Numbers
+# Metrics
 col1, col2, col3 = st.columns(3)
 col1.metric("Total Sales", f"${filtered['Sales'].sum():,}")
 col2.metric("Total Profit", f"${filtered['Profit'].sum():,}")
 col3.metric("Total Orders", len(filtered))
 
-# Graphs - Using Built-in Charts (No Plotly)
+# Charts
 st.subheader("Sales by Category")
 st.bar_chart(filtered.groupby("Category")["Sales"].sum())
 
@@ -48,7 +48,11 @@ st.bar_chart(filtered.groupby("Region")["Sales"].sum())
 st.subheader("Monthly Sales Trend")
 st.line_chart(filtered.groupby("Month")["Sales"].sum())
 
+# Table - Using st.table, NOT st.dataframe
 st.subheader("Top 10 Products by Sales")
-st.dataframe(filtered.groupby("Product")["Sales"].sum().sort_values(ascending=False).head(10))
+top_products = filtered.groupby("Product")["Sales"].sum().sort_values(ascending=False).head(10).reset_index()
+top_products.columns = ["Product", "Total Sales"]
+st.table(top_products)
 
+# Download
 st.download_button("Download Filtered Data as CSV", filtered.to_csv(index=False), "sales_data.csv")
